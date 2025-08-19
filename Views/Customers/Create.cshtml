@@ -1,0 +1,106 @@
+﻿@model CustomerMVC.Models.Customer
+@{
+    ViewData["Title"] = "Create Customer";
+}
+
+<h2>Create Customer</h2>
+<hr />
+
+<form asp-action="Create" method="post" class="row g-3">
+    <!-- ✅ Validation summary for all model errors -->
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="CustomerName" class="form-label"></label>
+        <input asp-for="CustomerName" class="form-control" />
+        <span asp-validation-for="CustomerName" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="MobileNo" class="form-label"></label>
+        <input asp-for="MobileNo" class="form-control" />
+        <span asp-validation-for="MobileNo" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Age" class="form-label"></label>
+        <input asp-for="Age" type="number" class="form-control" min="18" max="49" />
+        <span asp-validation-for="Age" class="text-danger"></span>
+    </div>
+
+    <!-- Country Dropdown -->
+    <div class="col-md-4">
+        <label asp-for="CountryId" class="form-label">Country</label>
+        @Html.DropDownListFor(model => model.CountryId,
+        new SelectList(ViewBag.Countries, "CountryId", "Name"),
+                "-- Select Country --",
+                new { @class = "form-select", id = "CountryId" })
+        <span asp-validation-for="CountryId" class="text-danger"></span>
+    </div>
+
+    <!-- State Dropdown (initially empty) -->
+    <div class="col-md-4">
+        <label asp-for="StateId" class="form-label">State</label>
+        @Html.DropDownListFor(model => model.StateId,
+                Enumerable.Empty<SelectListItem>(),
+                "-- Select State --",
+                new { @class = "form-select", id = "StateId" })
+        <span asp-validation-for="StateId" class="text-danger"></span>
+    </div>
+
+    <!-- City Dropdown (initially empty) -->
+    <div class="col-md-4">
+        <label asp-for="CityId" class="form-label">City</label>
+        @Html.DropDownListFor(model => model.CityId,
+                Enumerable.Empty<SelectListItem>(),
+                "-- Select City --",
+                new { @class = "form-select", id = "CityId" })
+        <span asp-validation-for="CityId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Country → State
+            $('#CountryId').change(function () {
+                var countryId = $(this).val();
+                $('#StateId').empty().append('<option value="">-- Select State --</option>');
+                $('#CityId').empty().append('<option value="">-- Select City --</option>');
+                if (countryId) {
+                    $.getJSON('/Customers/GetStates', { countryId: countryId }, function (data) {
+                        $.each(data, function (i, state) {
+                            $('#StateId').append('<option value="' + state.stateId + '">' + state.name + '</option>');
+                        });
+                    });
+                }
+            });
+
+            // State → City
+            $('#StateId').change(function () {
+                var stateId = $(this).val();
+                $('#CityId').empty().append('<option value="">-- Select City --</option>');
+                if (stateId) {
+                    $.getJSON('/Customers/GetCities', { stateId: stateId }, function (data) {
+                        $.each(data, function (i, city) {
+                            $('#CityId').append('<option value="' + city.cityId + '">' + city.name + '</option>');
+                        });
+                    });
+                }
+            });
+        });
+    </script>
+}

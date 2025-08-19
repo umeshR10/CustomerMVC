@@ -1,0 +1,55 @@
+﻿@model IEnumerable<CustomerMVC.Models.Customer>
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Customer List</h2>
+    <a class="btn btn-primary" asp-action="Create">Add New Customer</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Email</th>
+            <th>Age</th>
+            <th>Country</th>
+            <th>State</th>
+            <th>City</th>
+            <th style="width:150px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.CustomerId</td>
+                    <td>@c.CustomerName</td>
+                    <td>@c.MobileNo</td>
+                    <td>@c.Email</td>
+                    <td>@c.Age</td>
+                    <td>@c.CountryName</td>
+                    <td>@c.StateName</td>
+                    <td>@c.CityName</td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-secondary" asp-action="Edit" asp-route-id="@c.CustomerId">Edit</a>
+                        <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@c.CustomerId">Delete</a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="9" class="text-center">No customers found.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>
